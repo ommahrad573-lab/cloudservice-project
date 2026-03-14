@@ -1,0 +1,6 @@
+﻿node_modules
+.env
+temp_uploads
+uploads
+.DS_Store
+package-lock.json

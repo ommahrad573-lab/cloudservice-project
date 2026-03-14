@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cloud G - سحابتي الخاصة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style_index.css">
+</head>
+<body>
+<!-- Lock Screen -->
+<div class="lock-screen" id="lockScreen">
+    <div class="lock-screen-bg"></div>
+    <div class="lock-box">
+        <div class="lock-icon"><i class="fas fa-lock"></i></div>
+        <h2 class="lock-title">Cloud G</h2>
+        <p class="lock-subtitle">أدخل كلمة المرور للمتابعة</p>
+        <div class="lock-input-group">
+            <input type="password" class="lock-input" id="lockPasswordInput" placeholder="كلمة المرور" autocomplete="off">
+        </div>
+        <button class="lock-btn" onclick="unlockApp()"><i class="fas fa-unlock"></i><span>فتح</span></button>
+        <p class="lock-error" id="lockError">كلمة المرور غير صحيحة</p>
+    </div>
+</div>
+
+<!-- File Protection Lock Screen -->
+<div class="lock-screen" id="fileLockScreen">
+    <div class="lock-screen-bg"></div>
+    <div class="lock-box">
+        <div class="lock-icon protected"><i class="fas fa-lock"></i></div>
+        <h2 class="lock-title" style="font-size:1.5rem">ملف محمي</h2>
+        <div class="lock-file-name" id="protectedFileName"></div>
+        <p class="lock-subtitle">أدخل كلمة المرور للوصول إلى هذا الملف</p>
+        <div class="lock-input-group">
+            <input type="password" class="lock-input" id="fileLockPasswordInput" placeholder="كلمة المرور" autocomplete="off">
+        </div>
+        <button class="lock-btn" onclick="unlockFile()"><i class="fas fa-unlock"></i><span>فتح</span></button>
+        <button class="lock-btn secondary" onclick="cancelFileUnlock()" style="margin-top:12px"><i class="fas fa-times"></i><span>إلغاء</span></button>
+        <p class="lock-error" id="fileLockError">كلمة المرور غير صحيحة</p>
+    </div>
+</div>
+
+<!-- Reset Protection Lock Screen -->
+<div class="lock-screen" id="resetLockScreen">
+    <div class="lock-screen-bg"></div>
+    <div class="lock-box">
+        <div class="lock-icon protected" style="background:linear-gradient(135deg,var(--danger),#dc2626)"><i class="fas fa-shield-halved"></i></div>
+        <h2 class="lock-title" style="font-size:1.5rem">تأكيد إعادة التعيين</h2>
+        <p class="lock-subtitle">أدخل كلمة المرور للمتابعة</p>
+        <div class="lock-input-group">
+            <input type="password" class="lock-input" id="resetPasswordInput" placeholder="كلمة المرور" autocomplete="off">
+        </div>
+        <button class="lock-btn danger" onclick="confirmResetWithPassword()"><i class="fas fa-bomb"></i><span>تأكيد إعادة التعيين</span></button>
+        <button class="lock-btn secondary" onclick="cancelReset()" style="margin-top:12px"><i class="fas fa-times"></i><span>إلغاء</span></button>
+        <p class="lock-error" id="resetLockError">كلمة المرور غير صحيحة</p>
+    </div>
+</div>
+
+<!-- Background -->
+<div class="bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+</div>
+
+<!-- Mobile Menu -->
+<button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+
+<!-- Delete Loading -->
+<div class="delete-loading-overlay" id="deleteLoadingOverlay">
+    <div class="delete-loading-box">
+        <div class="delete-loading-spinner"></div>
+        <div class="delete-loading-text" id="deleteLoadingText">جاري الحذف...</div>
+        <div class="delete-loading-sub" id="deleteLoadingSub">يرجى الانتظار</div>
+    </div>
+</div>
+
+<!-- Context Menus -->
+<div class="context-menu" id="fileContextMenu">
+    <div class="ctx-item" data-action="open"><i class="fas fa-folder-open"></i><span>فتح</span></div>
+    <div class="ctx-item" data-action="preview"><i class="fas fa-eye"></i><span>معاينة</span></div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-item" data-action="download"><i class="fas fa-download"></i><span>تنزيل</span></div>
+    <div class="ctx-item" data-action="share"><i class="fas fa-share-nodes"></i><span>مشاركة</span></div>
+    <div class="ctx-item" data-action="star"><i class="fas fa-star"></i><span>تمييز</span></div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-item" data-action="rename"><i class="fas fa-pen"></i><span>إعادة تسمية</span></div>
+    <div class="ctx-item" data-action="copy"><i class="fas fa-copy"></i><span>نسخ</span></div>
+    <div class="ctx-item" data-action="cut"><i class="fas fa-scissors"></i><span>قص</span></div>
+    <div class="ctx-item" data-action="move"><i class="fas fa-arrows-alt"></i><span>نقل إلى</span></div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-item" data-action="protect"><i class="fas fa-lock"></i><span>حماية بكلمة مرور</span></div>
+    <div class="ctx-item" data-action="unprotect"><i class="fas fa-unlock"></i><span>إزالة الحماية</span></div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-item" data-action="details"><i class="fas fa-info-circle"></i><span>التفاصيل</span></div>
+    <div class="ctx-item danger" data-action="delete"><i class="fas fa-trash"></i><span>حذف</span></div>
+</div>
+
+<div class="context-menu" id="trashFileContextMenu">
+    <div class="ctx-item" data-action="restore"><i class="fas fa-undo"></i><span>استعادة</span></div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-item danger" data-action="permanentDelete"><i class="fas fa-trash-alt"></i><span>حذف نهائي</span></div>
+</div>
+
+<div class="context-menu" id="blankContextMenu">
+    <div class="ctx-item" data-action="createFolder"><i class="fas fa-folder-plus"></i><span>مجلد جديد</span></div>
+    <div class="ctx-item" data-action="createFile"><i class="fas fa-file-plus"></i><span>ملف جديد</span></div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-item" data-action="paste" id="pasteContextItem"><i class="fas fa-paste"></i><span>لصق</span></div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-submenu">
+        <div class="ctx-item"><i class="fas fa-sort"></i><span>ترتيب حسب</span><i class="fas fa-chevron-left" style="margin-right:auto"></i></div>
+        <div class="submenu" id="sortSubmenu">
+            <div class="ctx-item" data-action="sortName"><i class="fas fa-font"></i><span>الاسم</span></div>
+            <div class="ctx-item" data-action="sortSize"><i class="fas fa-database"></i><span>الحجم</span></div>
+            <div class="ctx-item" data-action="sortDate"><i class="fas fa-clock"></i><span>التاريخ</span></div>
+        </div>
+    </div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-item" data-action="refresh"><i class="fas fa-sync"></i><span>تحديث</span></div>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="fas fa-cloud-bolt"></i></div>
+        <h1 id="brand-text">Cloud G</h1>
+    </div>
+    <input type="file" id="fileInput" multiple>
+    <input type="file" id="folderInput" webkitdirectory directory multiple>
+    <div class="upload-group">
+        <button class="upload-btn-main" onclick="toggleUploadMenu()">
+            <i class="fas fa-cloud-arrow-up"></i>
+            <span id="upload-new-text">رفع جديد</span>
+        </button>
+        <div class="upload-options" id="uploadMenu">
+            <div class="option-item" onclick="triggerUpload('file')"><i class="fas fa-file"></i><span id="up-files-text">رفع ملفات</span></div>
+            <div class="option-item" onclick="triggerUpload('folder')"><i class="fas fa-folder-open"></i><span id="up-folder-text">رفع مجلد</span></div>
+            <div class="option-item" onclick="openCreateModal()"><i class="fas fa-plus"></i><span>إنشاء جديد</span></div>
+        </div>
+    </div>
+    <nav class="nav-menu">
+        <div class="nav-item active" data-section="files" onclick="switchSection('files')"><i class="fas fa-folder-open"></i><span id="nav-files-text">ملفاتي</span></div>
+        <div class="nav-item" data-section="starred" onclick="switchSection('starred')"><i class="fas fa-star"></i><span id="nav-star-text">المميزة</span></div>
+        <div class="nav-item" data-section="transfer" onclick="switchSection('transfer')"><i class="fas fa-exchange-alt"></i><span>الرفع والتنزيل</span><span class="nav-badge" id="transferBadge" style="display:none">0</span></div>
+        <div class="nav-item" data-section="trash" onclick="switchSection('trash')"><i class="fas fa-trash-can"></i><span id="nav-trash-text">سلة المهملات</span></div>
+    </nav>
+    <div class="storage-info">
+        <div class="storage-header"><span id="storage-label">التخزين</span><span id="storageText">0 GB / 30 GB</span></div>
+        <div class="storage-bar"><div class="storage-fill" id="storageFill" style="width:0%"></div></div>
+    </div>
+    <div class="nav-item" onclick="openSettings()" style="margin-top:auto;border-top:1px solid var(--border-color);padding-top:20px"><i class="fas fa-gear"></i><span id="settings-text">الإعدادات</span></div>
+<!-- أضف هذا بعد زر الإعدادات في Sidebar -->
+<div class="nav-item" onclick="openWebdavModal()" style="margin-top:8px">
+    <i class="fas fa-plug"></i>
+    <span>ربط الأجهزة</span>
+</div>
+</aside>
+
+<!-- Main Area -->
+<main class="main-area">
+    <header class="header">
+        <div class="header-left">
+            <div class="nav-buttons">
+                <button class="nav-btn" id="backBtn" onclick="goBack()" disabled title="رجوع"><i class="fas fa-arrow-right"></i></button>
+                <button class="nav-btn" id="forwardBtn" onclick="goForward()" disabled title="تقدم"><i class="fas fa-arrow-left"></i></button>
+            </div>
+            <div class="breadcrumb" id="breadcrumb"><span class="breadcrumb-item active"><i class="fas fa-home"></i> الرئيسية</span></div>
+        </div>
+        <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="ابحث في ملفاتك..." oninput="handleSearch(this.value)"></div>
+        <div class="header-right">
+            <div class="selection-actions" id="selectionActions">
+                <span class="selection-count"><span id="selectedCount">0</span> محدد</span>
+                <div class="selection-divider"></div>
+                <button class="action-btn" onclick="toggleSelectAll()" title="تحديد الكل"><i class="fas fa-check-double"></i></button>
+                <button class="action-btn success" onclick="downloadSelected()" title="تنزيل المحدد"><i class="fas fa-download"></i></button>
+                <button class="action-btn" onclick="openMoveModalForSelected()" title="نقل المحدد"><i class="fas fa-arrows-alt"></i></button>
+                <button class="action-btn warning" onclick="restoreSelected()" title="استعادة المحدد" id="restoreSelectedBtn" style="display:none"><i class="fas fa-undo"></i></button>
+                <button class="action-btn danger" onclick="deleteSelected()" title="حذف المحدد" id="deleteSelectedBtn"><i class="fas fa-trash"></i></button>
+                <button class="action-btn" onclick="clearSelection()" title="إلغاء التحديد"><i class="fas fa-times"></i></button>
+            </div>
+          <div class="user-profile" onclick="openUserMenu(event)">
+    <div class="user-info-compact">
+        <span class="user-greeting" id="welcome-text">مرحباً، مستخدم</span>
+    </div>
+    <div class="user-avatar" id="userAvatar">
+        <i class="fas fa-user"></i>
+    </div>
+    <i class="fas fa-chevron-down user-dropdown-icon"></i>
+</div>
+
+<!-- User Dropdown Menu -->
+<div class="user-dropdown-menu" id="userDropdownMenu">
+    <div class="user-dropdown-header">
+        <div class="user-dropdown-avatar" id="dropdownAvatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="user-dropdown-info">
+            <div class="user-dropdown-name" id="dropdownUserName">مستخدم</div>
+            <div class="user-dropdown-email" id="dropdownUserEmail">user@example.com</div>
+        </div>
+    </div>
+    <div class="user-dropdown-divider"></div>
+    <div class="user-dropdown-item" onclick="openEditProfileModal()">
+        <i class="fas fa-user-pen"></i>
+        <span>الملف الشخصي</span>
+    </div>
+    <div class="user-dropdown-item" onclick="openSettings()">
+        <i class="fas fa-gear"></i>
+        <span>الإعدادات</span>
+    </div>
+    <div class="user-dropdown-item" onclick="openWebdavModal()">
+        <i class="fas fa-plug"></i>
+        <span>ربط الأجهزة</span>
+    </div>
+    <div class="user-dropdown-divider"></div>
+    <div class="user-dropdown-item danger" onclick="logout()">
+        <i class="fas fa-right-from-bracket"></i>
+        <span>تسجيل الخروج</span>
+    </div>
+</div>
+        </div>
+    </header>
+
+    <section class="workspace" id="workspace">
+        <div class="drag-over-layer" id="dragOverlay"><h2 id="drop-text">افلت الملفات هنا للرفع</h2></div>
+
+        <!-- Files Section -->
+        <div id="filesSection">
+            <div class="toolbar">
+                <div class="toolbar-left"><h2 class="toolbar-title" id="my-files-text">ملفاتي الخاصة</h2></div>
+                <div class="toolbar-right">
+                    <div class="view-controls">
+                        <button class="view-btn active" onclick="setView('grid')" title="عرض شبكي"><i class="fas fa-grip"></i></button>
+                        <button class="view-btn" onclick="setView('list')" title="عرض قائمة"><i class="fas fa-list"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="file-grid" id="fileContainer"></div>
+            <div id="emptyState" class="empty-state" style="display:none">
+                <i class="fas fa-cloud-arrow-up"></i>
+                <h3 id="no-files-text">لا توجد ملفات</h3>
+                <p id="drop-hint-text">اسحب الملفات هنا أو انقر على زر الرفع</p>
+            </div>
+        </div>
+
+        <!-- Transfer Section -->
+        <div id="transferSection" style="display:none">
+            <div class="toolbar"><div class="toolbar-left"><h2 class="toolbar-title">الرفع والتنزيل</h2></div></div>
+            
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon uploads"><i class="fas fa-cloud-arrow-up"></i></div><div class="stat-value" id="totalUploads">0</div><div class="stat-label">إجمالي الرفعات</div></div>
+                <div class="stat-card"><div class="stat-icon downloads"><i class="fas fa-cloud-arrow-down"></i></div><div class="stat-value" id="totalDownloads">0</div><div class="stat-label">إجمالي التنزيلات</div></div>
+                <div class="stat-card"><div class="stat-icon size"><i class="fas fa-database"></i></div><div class="stat-value" id="totalDataTransferred">0 GB</div><div class="stat-label">البيانات المنقولة</div></div>
+                <div class="stat-card"><div class="stat-icon speed"><i class="fas fa-gauge-high"></i></div><div class="stat-value" id="avgSpeed">0 MB/s</div><div class="stat-label">متوسط السرعة</div></div>
+            </div>
+            <div class="transfer-tabs">
+                <button class="transfer-tab active" data-tab="uploads" onclick="switchTransferTab('uploads')"><i class="fas fa-cloud-arrow-up"></i><span>سجل الرفع</span></button>
+                <button class="transfer-tab" data-tab="downloads" onclick="switchTransferTab('downloads')"><i class="fas fa-cloud-arrow-down"></i><span>سجل التنزيل</span></button>
+            </div>
+            <div id="uploadsHistoryTab" class="transfer-tab-content">
+                <div class="transfer-logs">
+                    <div class="logs-header">
+                        <div class="logs-title"><i class="fas fa-history"></i><span>سجل عمليات الرفع</span></div>
+                        <div class="logs-actions">
+                            <div class="logs-filter">
+                                <button class="filter-btn active" onclick="filterLogs('all','upload')">الكل</button>
+                                <button class="filter-btn" onclick="filterLogs('completed','upload')">مكتمل</button>
+                                <button class="filter-btn" onclick="filterLogs('failed','upload')">فاشل</button>
+                            </div>
+                            <button class="clear-btn" onclick="clearAllUploadLogs()"><i class="fas fa-trash-alt"></i>مسح الكل</button>
+                        </div>
+                    </div>
+                    <div class="logs-body" id="uploadLogsBody"></div>
+                </div>
+            </div>
+            <div id="downloadsHistoryTab" class="transfer-tab-content" style="display:none">
+                <div class="transfer-logs">
+                    <div class="logs-header">
+                        <div class="logs-title"><i class="fas fa-history"></i><span>سجل التنزيلات</span></div>
+                        <div class="logs-actions">
+                            <div class="logs-filter">
+                                <button class="filter-btn active" onclick="filterLogs('all','download')">الكل</button>
+                                <button class="filter-btn" onclick="filterLogs('completed','download')">مكتمل</button>
+                                <button class="filter-btn" onclick="filterLogs('failed','download')">فاشل</button>
+                            </div>
+                            <button class="clear-btn" onclick="clearAllDownloadLogs()"><i class="fas fa-trash-alt"></i>مسح الكل</button>
+                        </div>
+                    </div>
+                    <div class="logs-body" id="downloadLogsBody"></div>
+                </div>
+            </div>
+            <!-- Recent Files Section -->
+            <div class="recent-files-section" id="recentFilesSection">
+                <div class="recent-files-header">
+                    <div class="recent-files-title"><i class="fas fa-clock-rotate-left"></i><span>الملفات الحديثة</span></div>
+                </div>
+                <div class="recent-files-grid" id="recentFilesGrid"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Upload Manager -->
+<div class="upload-manager" id="uploadManager">
+    <div class="um-header">
+        <div class="um-header-info"><span id="uploading-text">جاري الرفع...</span><span class="um-queue-badge" id="umQueueBadge">0 / 0</span></div>
+        <button class="um-close-btn" onclick="closeUploadManager()" title="إغلاق"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="um-body"><div class="um-queue-list" id="umQueueList"></div></div>
+    <div class="um-total-section">
+        <div class="um-total-bar"><div class="um-total-fill" id="umTotalProgress"></div></div>
+        <div class="um-total-stats"><span id="umPercent">0%</span><span id="umSpeed">0 KB/s</span><span id="umTime">--</span></div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal-content settings-modal-content">
+        <div class="modal-header">
+            <span id="modal-settings-title">الإعدادات</span>
+            <i class="fas fa-times modal-close" onclick="closeModal('settingsModal')"></i>
+        </div>
+        <div class="modal-body">
+            
+            <!-- Profile Section -->
+            <div class="settings-section profile-section">
+                <div class="settings-section-title">
+                    <i class="fas fa-user-circle"></i>
+                    الملف الشخصي
+                </div>
+                
+                <div class="profile-card">
+                    <div class="profile-avatar-section">
+                        <div class="profile-avatar" id="settingsUserAvatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="profile-info">
+                            <div class="profile-name" id="settingsUserName">مستخدم</div>
+                            <div class="profile-email" id="settingsUserEmail">user@example.com</div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="openEditProfileModal()">
+                            <i class="fas fa-pen"></i>
+                            تعديل
+                        </button>
+                    </div>
+                    
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="profile-stat-value" id="profileFilesCount">0</div>
+                            <div class="profile-stat-label">ملفات</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value" id="profileFoldersCount">0</div>
+                            <div class="profile-stat-label">مجلدات</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-value" id="profileUsedSpace">0 MB</div>
+                            <div class="profile-stat-label">مستخدم</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Section -->
+            <div class="settings-section">
+                <div class="settings-section-title">
+                    <i class="fas fa-shield-halved"></i>
+                    الأمان والخصوصية
+                </div>
+                
+                <div class="settings-row">
+                    <div>
+                        <div class="settings-row-label">قفل التطبيق</div>
+                        <div class="settings-row-hint" id="lockStatusHint">الحماية غير مفعلة</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="enableLockToggle" onchange="handleLockToggle()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div id="lockSettingsContainer" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border-color)">
+                    <div class="form-group" style="margin-bottom:16px">
+                        <label class="form-label">كلمة المرور الجديدة</label>
+                        <input type="password" class="form-input" id="newPasswordInput" placeholder="أدخل كلمة مرور جديدة">
+                        <div class="form-hint">يجب أن تكون 4 أحرف على الأقل</div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:16px">
+                        <label class="form-label">تأكيد كلمة المرور</label>
+                        <input type="password" class="form-input" id="confirmPasswordInput" placeholder="أعد إدخال كلمة المرور">
+                    </div>
+                    <button class="btn btn-primary" onclick="setNewPassword()" style="width:100%">
+                        <i class="fas fa-save" style="margin-left:8px"></i>
+                        حفظ وتفعيل الحماية
+                    </button>
+                </div>
+                
+                <div id="lockEnabledContainer" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border-color)">
+                    <p style="color:var(--success); font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:8px">
+                        <i class="fas fa-check-circle"></i>
+                        الحماية مفعلة
+                    </p>
+                    <div class="settings-row-actions">
+                        <button class="settings-btn" onclick="openChangePasswordModal()">
+                            <i class="fas fa-key"></i>
+                            تغيير كلمة المرور
+                        </button>
+                        <button class="settings-btn danger" onclick="openDisableProtectionModal()">
+                            <i class="fas fa-unlock"></i>
+                            إيقاف الحماية
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appearance Section -->
+            <div class="settings-section">
+                <div class="settings-section-title">
+                    <i class="fas fa-palette"></i>
+                    المظهر
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <div class="settings-row-label">الوضع الداكن</div>
+                        <div class="settings-row-hint">تغيير مظهر التطبيق</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <div class="settings-row-label">اللغة</div>
+                        <div class="settings-row-hint">اختر لغة الواجهة</div>
+                    </div>
+                    <select id="langSelect" onchange="changeLanguage(this.value)" style="padding:12px 18px; border-radius:12px; border:1px solid var(--border-color); background:var(--surface); color:var(--text-main); font-weight:700; cursor:pointer">
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="danger-zone">
+                <div class="settings-section-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    منطقة الخطر
+                </div>
+                <div class="settings-row">
+                    <div>
+                        <div class="settings-row-label">إعادة تعيين النظام</div>
+                        <div class="settings-row-hint">حذف جميع الملفات والإعدادات نهائياً</div>
+                    </div>
+                    <button class="settings-btn danger" onclick="openResetConfirmModal()">
+                        <i class="fas fa-bomb"></i>
+                        إعادة تعيين
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" id="editProfileModal">
+    <div class="modal-content" style="max-width:480px">
+        <div class="modal-header">
+            <span>تعديل الملف الشخصي</span>
+            <i class="fas fa-times modal-close" onclick="closeModal('editProfileModal')"></i>
+        </div>
+        <div class="modal-body">
+            <div class="profile-avatar-editor">
+                <div class="avatar-preview" id="avatarPreview">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="avatar-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="changeAvatar()">
+                        <i class="fas fa-camera"></i>
+                        تغيير الصورة
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">الاسم الكامل</label>
+                <input type="text" class="form-input" id="editProfileName" placeholder="أدخل اسمك">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">البريد الإلكتروني</label>
+                <input type="email" class="form-input" id="editProfileEmail" placeholder="example@email.com" disabled>
+                <div class="form-hint">لا يمكن تغيير البريد الإلكتروني</div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">الجنس</label>
+                    <select class="form-input" id="editProfileGender">
+                        <option value="">اختر</option>
+                        <option value="male">ذكر</option>
+                        <option value="female">أنثى</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">تاريخ الميلاد</label>
+                    <input type="date" class="form-input" id="editProfileBirthdate">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">الدولة</label>
+                <select class="form-input" id="editProfileCountry">
+                    <option value="">اختر دولتك</option>
+                    <option value="SA">🇸🇦 المملكة العربية السعودية</option>
+                    <option value="AE">🇦🇪 الإمارات العربية المتحدة</option>
+                    <option value="EG">🇪🇬 مصر</option>
+                    <option value="JO">🇯🇴 الأردن</option>
+                    <option value="KW">🇰🇼 الكويت</option>
+                    <option value="QA">🇶🇦 قطر</option>
+                    <option value="BH">🇧🇭 البحرين</option>
+                    <option value="OM">🇴🇲 عُمان</option>
+                    <option value="IQ">🇮🇶 العراق</option>
+                    <option value="SY">🇸🇾 سوريا</option>
+                    <option value="LB">🇱🇧 لبنان</option>
+                    <option value="PS">🇵🇸 فلسطين</option>
+                    <option value="MA">🇲🇦 المغرب</option>
+                    <option value="DZ">🇩🇿 الجزائر</option>
+                    <option value="TN">🇹🇳 تونس</option>
+                    <option value="LY">🇱🇾 ليبيا</option>
+                    <option value="SD">🇸🇩 السودان</option>
+                    <option value="YE">🇾🇪 اليمن</option>
+                    <option value="OTHER">🌍 دولة أخرى</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('editProfileModal')">إلغاء</button>
+            <button class="btn btn-primary" onclick="saveProfile()">
+                <i class="fas fa-save"></i>
+                حفظ التغييرات
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- WebDAV Connection Modal -->
+<div class="modal-overlay" id="webdavModal">
+    <div class="modal-content webdav-modal-content">
+        <div class="modal-header">
+            <span>🔌 ربط الأجهزة - WebDAV</span>
+            <i class="fas fa-times modal-close" onclick="closeModal('webdavModal')"></i>
+        </div>
+        <div class="modal-body">
+            <p style="text-align:center;color:var(--text-light);margin-bottom:24px">
+                قم بربط حسابك مع جهازك كقرص شبكي للوصول السريع والسهل
+            </p>
+            
+            <div class="webdav-tabs">
+                <button class="webdav-tab active" onclick="switchWebdavTab('windows')">
+                    <i class="fab fa-windows"></i>
+                    <span>ويندوز</span>
+                </button>
+                <button class="webdav-tab" onclick="switchWebdavTab('linux')">
+                    <i class="fab fa-linux"></i>
+                    <span>لينكس</span>
+                </button>
+                <button class="webdav-tab" onclick="switchWebdavTab('android')">
+                    <i class="fab fa-android"></i>
+                    <span>أندرويد</span>
+                </button>
+            </div>
+            
+            <!-- Windows Tab -->
+            <div class="webdav-content active" id="webdavWindows">
+                <div class="webdav-info-box">
+                    <h4><i class="fas fa-info-circle"></i> ما هو WebDAV؟</h4>
+                    <p>يسمح لك بالوصول لملفاتك من مستكشف الملفات في ويندوز كأنها محرك أقراص محلي.</p>
+                </div>
+                
+                <div class="webdav-steps">
+                    <div class="webdav-step">
+                        <div class="webdav-step-number">1</div>
+                        <div class="webdav-step-content">
+                            <h5>افتح "هذا الكمبيوتر"</h5>
+                            <p>اضغط على This PC في مستكشف الملفات</p>
+                        </div>
+                    </div>
+                    
+                    <div class="webdav-step">
+                        <div class="webdav-step-number">2</div>
+                        <div class="webdav-step-content">
+                            <h5>اختر "Map network drive"</h5>
+                            <p>من علامة التبويب Computer، اضغط على "Map network drive"</p>
+                        </div>
+                    </div>
+                    
+                    <div class="webdav-step">
+                        <div class="webdav-step-number">3</div>
+                        <div class="webdav-step-content">
+                            <h5>أدخل الرابط التالي</h5>
+                            <div class="webdav-url-box">
+                                <input type="text" class="webdav-url-input" id="webdavUrlWindows" readonly>
+                                <button class="webdav-copy-btn" onclick="copyWebdavUrl()">
+                                    <i class="fas fa-copy"></i>
+                                    <span>نسخ</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Linux Tab -->
+            <div class="webdav-content" id="webdavLinux">
+                <div class="webdav-info-box">
+                    <h4><i class="fas fa-terminal"></i> الاتصال من لينكس</h4>
+                    <p>يمكنك استخدام davfs2 أو مدير الملفات المدمج (Nautilus, Dolphin, Thunar)</p>
+                </div>
+                
+                <div class="webdav-steps">
+                    <div class="webdav-step">
+                        <div class="webdav-step-number">1</div>
+                        <div class="webdav-step-content">
+                            <h5>تثبيت davfs2</h5>
+                            <p style="font-family:monospace;background:var(--surface);padding:10px;border-radius:6px;display:block;margin-top:8px">
+                                sudo apt install davfs2
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="webdav-step">
+                        <div class="webdav-step-number">2</div>
+                        <div class="webdav-step-content">
+                            <h5>إنشاء نقطة الربط</h5>
+                            <p style="font-family:monospace;background:var(--surface);padding:10px;border-radius:6px;display:block;margin-top:8px">
+                                mkdir -p ~/CloudG
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="webdav-step">
+                        <div class="webdav-step-number">3</div>
+                        <div class="webdav-step-content">
+                            <h5>تثبيت القرص</h5>
+                            <p style="font-family:monospace;background:var(--surface);padding:10px;border-radius:6px;display:block;margin-top:8px">
+                                sudo mount -t davfs <span id="webdavUrlLinuxInline"></span> ~/CloudG
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Android Tab -->
+            <div class="webdav-content" id="webdavAndroid">
+                <div class="webdav-info-box">
+                    <h4><i class="fas fa-mobile-alt"></i> تطبيقات موصى بها</h4>
+                    <p>أندرويد لا يدعم WebDAV بشكل أصلي، لكن هذه التطبيقات ممتازة:</p>
+                </div>
+                
+                <div class="webdav-apps-grid">
+                    <div class="webdav-app-card" onclick="openPlayStore('mixplorer')">
+                        <i class="fas fa-folder-open"></i>
+                        <span>MiXplorer</span>
+                        <small>مدير ملفات متقدم</small>
+                    </div>
+                    
+                    <div class="webdav-app-card" onclick="openPlayStore('solidexplorer')">
+                        <i class="fas fa-hdd"></i>
+                        <span>Solid Explorer</span>
+                        <small>تصميم عصري</small>
+                    </div>
+                    
+                    <div class="webdav-app-card" onclick="openPlayStore('rcx')">
+                        <i class="fas fa-sync"></i>
+                        <span>RCX</span>
+                        <small>مجاني ومفتوح المصدر</small>
+                    </div>
+                    
+                    <div class="webdav-app-card" onclick="openPlayStore('cxfileexplorer')">
+                        <i class="fas fa-folder"></i>
+                        <span>Cx File Explorer</span>
+                        <small>سهل الاستخدام</small>
+                    </div>
+                </div>
+                
+                <div class="webdav-steps" style="margin-top:20px">
+                    <div class="webdav-step">
+                        <div class="webdav-step-number">1</div>
+                        <div class="webdav-step-content">
+                            <h5>أضف موقع جديد</h5>
+                            <p>اختر "New Location" أو "Add Storage" ثم "WebDAV"</p>
+                        </div>
+                    </div>
+                    
+                    <div class="webdav-step">
+                        <div class="webdav-step-number">2</div>
+                        <div class="webdav-step-content">
+                            <h5>أدخل البيانات</h5>
+                            <div class="webdav-url-box">
+                                <input type="text" class="webdav-url-input" id="webdavUrlAndroid" readonly placeholder="الرابط">
+                                <button class="webdav-copy-btn" onclick="copyWebdavUrl()">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Credentials Section -->
+            <div class="webdav-credentials">
+                <h4><i class="fas fa-key"></i> بيانات الدخول</h4>
+                <div class="webdav-credential-row">
+                    <div class="webdav-credential-label">الرابط</div>
+                    <input type="text" class="webdav-credential-input" id="webdavFullUrl" readonly>
+                </div>
+                <div class="webdav-credential-row">
+                    <div class="webdav-credential-label">البريد</div>
+                    <input type="text" class="webdav-credential-input" id="webdavUserEmail" readonly placeholder="بريدك الإلكتروني">
+                </div>
+                <div class="webdav-credential-row">
+                    <div class="webdav-credential-label">كلمة المرور</div>
+                    <input type="password" class="webdav-credential-input" id="webdavUserPassword" placeholder="كلمة مرور حسابك">
+                </div>
+            </div>
+            
+            <div class="webdav-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>
+                    <strong>تنبيه أمني:</strong> تأكد من استخدام HTTPS في الإنتاج. 
+                    كلمة المرور التي تدخلها هي نفسها كلمة مرور حسابك في النظام.
+                </p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('webdavModal')">إغلاق</button>
+            <button class="btn btn-primary" onclick="testWebdavConnection()">
+                <i class="fas fa-plug"></i> اختبار الاتصال
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal-overlay" id="resetConfirmModal">
+    <div class="modal-content" style="max-width:440px">
+        <div class="modal-header" style="border-bottom:none"><span>تأكيد إعادة التعيين</span><i class="fas fa-times modal-close" onclick="closeModal('resetConfirmModal')"></i></div>
+        <div class="modal-body">
+            <div style="width:90px;height:90px;background:linear-gradient(135deg,#fee2e2,#fecaca);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px">
+                <i class="fas fa-bomb" style="font-size:40px;color:var(--danger)"></i>
+            </div>
+            <p style="font-size:1.1rem;font-weight:700;text-align:center;margin-bottom:12px">هل أنت متأكد من إعادة تعيين النظام؟</p>
+            <p style="font-size:.9rem;color:var(--text-light);text-align:center;line-height:1.6">سيتم حذف جميع الملفات والمجلدات والإعدادات نهائياً. لا يمكن التراجع عن هذا الإجراء!</p>
+        </div>
+        <div class="modal-footer" style="justify-content:center">
+            <button class="btn btn-secondary" onclick="closeModal('resetConfirmModal')">إلغاء</button>
+            <button class="btn btn-danger" onclick="performFullReset()"><i class="fas fa-bomb"></i> إعادة تعيين الكل</button>
+        </div>
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal-overlay" id="shareModal">
+    <div class="modal-content" style="max-width:520px">
+        <div class="modal-header"><span>مشاركة الملف</span><i class="fas fa-times modal-close" onclick="closeModal('shareModal')"></i></div>
+        <div class="modal-body">
+            <div style="text-align:center;margin-bottom:24px">
+                <div class="file-icon-wrapper" style="margin:0 auto;width:70px;height:70px" id="shareFileIcon"><i class="fas fa-file"></i></div>
+                <h3 id="shareFileName" style="margin-top:16px;font-size:1rem;word-break:break-all"></h3>
+            </div>
+            
+            <p style="font-size:.9rem;color:var(--text-light);margin-bottom:16px;text-align:center">اختر صلاحية المشاركة:</p>
+            
+            <div class="share-options" id="shareOptions">
+                <div class="share-option selected" data-permission="view" onclick="selectSharePermission('view')">
+                    <div class="share-option-icon view"><i class="fas fa-eye"></i></div>
+                    <div class="share-option-info">
+                        <div class="share-option-title">عرض فقط</div>
+                        <div class="share-option-desc">يمكن للمستلمين مشاهدة الملف وتنزيله فقط</div>
+                    </div>
+                </div>
+                <div class="share-option" data-permission="edit" onclick="selectSharePermission('edit')">
+                    <div class="share-option-icon edit"><i class="fas fa-pen"></i></div>
+                    <div class="share-option-info">
+                        <div class="share-option-title">تحرير</div>
+                        <div class="share-option-desc">يمكن للمستلمين تعديل محتوى الملف</div>
+                    </div>
+                </div>
+                <div class="share-option" data-permission="full" onclick="selectSharePermission('full')">
+                    <div class="share-option-icon full"><i class="fas fa-crown"></i></div>
+                    <div class="share-option-info">
+                        <div class="share-option-title">صلاحية كاملة</div>
+                        <div class="share-option-desc">يمكن للمستلمين التعديل والحذف والمشاركة</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="share-link-container" id="shareLinkContainer" style="display:none">
+                <div class="share-link-header">
+                    <span class="share-link-title">رابط المشاركة</span>
+                    <span class="share-link-expiry" id="shareLinkExpiry"></span>
+                </div>
+                <div class="share-link-box">
+                    <input type="text" class="share-link-input" id="shareLinkInput" readonly>
+                    <button class="share-link-copy" onclick="copyShareLink()"><i class="fas fa-copy"></i> نسخ</button>
+                </div>
+                <div class="share-link-actions">
+                    <button class="share-link-action" onclick="regenerateShareLink()"><i class="fas fa-refresh"></i> تجديد الرابط</button>
+                    <button class="share-link-action danger" onclick="revokeShareLink()"><i class="fas fa-times"></i> إلغاء المشاركة</button>
+                </div>
+            </div>
+            
+            <div class="active-shares-list" id="activeSharesList" style="display:none">
+                <div class="active-shares-title"><i class="fas fa-link"></i> روابط المشاركة النشطة</div>
+                <div id="activeSharesContainer"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('shareModal')">إغلاق</button>
+            <button class="btn btn-primary" id="createShareBtn" onclick="createShareLink()"><i class="fas fa-share"></i> إنشاء رابط</button>
+        </div>
+    </div>
+</div>
+
+<!-- Other Modals -->
+<div class="modal-overlay" id="changePasswordModal">
+    <div class="modal-content" style="max-width:440px">
+        <div class="modal-header"><span>تغيير كلمة المرور</span><i class="fas fa-times modal-close" onclick="closeModal('changePasswordModal')"></i></div>
+        <div class="modal-body">
+            <div class="form-group"><label class="form-label">كلمة المرور الحالية</label><input type="password" class="form-input" id="currentPasswordForChange" placeholder="أدخل كلمة المرور الحالية"></div>
+            <div class="form-divider"></div>
+            <div class="form-group"><label class="form-label">كلمة المرور الجديدة</label><input type="password" class="form-input" id="newPasswordForChange" placeholder="أدخل كلمة المرور الجديدة"></div>
+            <div class="form-group"><label class="form-label">تأكيد كلمة المرور الجديدة</label><input type="password" class="form-input" id="confirmPasswordForChange" placeholder="أعد إدخال كلمة المرور الجديدة"></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('changePasswordModal')">إلغاء</button><button class="btn btn-primary" onclick="changePassword()">تغيير</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="disableProtectionModal">
+    <div class="modal-content" style="max-width:440px">
+        <div class="modal-header"><span>إيقاف الحماية</span><i class="fas fa-times modal-close" onclick="closeModal('disableProtectionModal')"></i></div>
+        <div class="modal-body">
+            <div style="text-align:center;margin-bottom:24px">
+                <div style="width:80px;height:80px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px"><i class="fas fa-shield-halved" style="font-size:36px;color:var(--warning)"></i></div>
+                <p style="color:var(--text-light);line-height:1.6">لإيقاف الحماية، يجب إدخال كلمة المرور الحالية.<br><strong>سيتم حذف كلمة المرور ولن يُطلب منك إدخالها عند فتح التطبيق.</strong></p>
+            </div>
+            <div class="form-group"><label class="form-label">كلمة المرور الحالية</label><input type="password" class="form-input" id="passwordToDisable" placeholder="أدخل كلمة المرور"></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('disableProtectionModal')">إلغاء</button><button class="btn btn-danger" onclick="disableProtection()">إيقاف الحماية</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="fileProtectionModal">
+    <div class="modal-content" style="max-width:440px">
+        <div class="modal-header"><span id="fileProtectionTitle">حماية الملف</span><i class="fas fa-times modal-close" onclick="closeModal('fileProtectionModal')"></i></div>
+        <div class="modal-body">
+            <div id="setFilePasswordSection">
+                <p style="margin-bottom:20px;color:var(--text-light);text-align:center">قم بتعيين كلمة مرور لهذا الملف. سيُطلب منك إدخالها في كل مرة تحاول فيها التعامل معه.</p>
+                <div class="form-group"><label class="form-label">كلمة المرور</label><input type="password" class="form-input" id="fileProtectionPassword" placeholder="أدخل كلمة المرور"></div>
+                <div class="form-group"><label class="form-label">تأكيد كلمة المرور</label><input type="password" class="form-input" id="fileProtectionConfirm" placeholder="أعد إدخال كلمة المرور"></div>
+            </div>
+            <div id="removeFilePasswordSection" style="display:none">
+                <div style="text-align:center;margin-bottom:24px">
+                    <div style="width:70px;height:70px;background:linear-gradient(135deg,#fee2e2,#fecaca);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><i class="fas fa-lock" style="font-size:28px;color:var(--danger)"></i></div>
+                    <p style="color:var(--text-light);line-height:1.6">هذا الملف محمي بكلمة مرور. لإزالة الحماية، أدخل كلمة المرور الحالية.</p>
+                </div>
+                <div class="form-group"><label class="form-label">كلمة المرور الحالية</label><input type="password" class="form-input" id="filePasswordToRemove" placeholder="أدخل كلمة المرور"></div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('fileProtectionModal')">إلغاء</button><button class="btn btn-primary" id="fileProtectionBtn" onclick="saveFileProtection()">حفظ</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="changeNameModal">
+    <div class="modal-content" style="max-width:440px">
+        <div class="modal-header"><span>تغيير اسم المستخدم</span><i class="fas fa-times modal-close" onclick="closeModal('changeNameModal')"></i></div>
+        <div class="modal-body"><div class="form-group"><label class="form-label">الاسم الجديد</label><input type="text" class="form-input" id="newUserNameInput" placeholder="أدخل الاسم الجديد"></div></div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('changeNameModal')">إلغاء</button><button class="btn btn-primary" onclick="saveUserName()">حفظ</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="createModal">
+    <div class="modal-content">
+        <div class="modal-header"><span>إنشاء جديد</span><i class="fas fa-times modal-close" onclick="closeModal('createModal')"></i></div>
+        <div class="modal-body">
+            <div class="create-options">
+                <div class="create-option" onclick="createItem('folder')"><i class="fas fa-folder-plus"></i><span>مجلد جديد</span></div>
+                <div class="create-option" onclick="createItem('text')"><i class="fas fa-file-lines"></i><span>ملف نصي</span></div>
+                <div class="create-option" onclick="createItem('doc')"><i class="fas fa-file-word"></i><span>مستند</span></div>
+                <div class="create-option" onclick="createItem('sheet')"><i class="fas fa-file-excel"></i><span>جدول</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="newItemModal">
+    <div class="modal-content" style="max-width:420px">
+        <div class="modal-header"><span id="newItemTitle">إنشاء مجلد جديد</span><i class="fas fa-times modal-close" onclick="closeModal('newItemModal')"></i></div>
+        <div class="modal-body"><div class="form-group"><label class="form-label" id="newItemLabel">اسم المجلد</label><input type="text" class="form-input" id="newItemInput" placeholder="أدخل الاسم..."></div></div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('newItemModal')">إلغاء</button><button class="btn btn-primary" onclick="confirmCreateItem()">إنشاء</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="renameModal">
+    <div class="modal-content" style="max-width:420px">
+        <div class="modal-header"><span>إعادة تسمية</span><i class="fas fa-times modal-close" onclick="closeModal('renameModal')"></i></div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">الاسم الجديد</label>
+                <input type="text" class="form-input" id="renameInput" placeholder="أدخل الاسم الجديد...">
+                <div class="extension-hint" id="extensionHint" style="display:none">
+                    <i class="fas fa-info-circle"></i>
+                    <span>الامتداد محمي: </span>
+                    <span class="extension-badge" id="extensionBadge"></span>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('renameModal')">إلغاء</button><button class="btn btn-primary" onclick="confirmRename()">تأكيد</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="moveModal">
+    <div class="modal-content" style="max-width:480px">
+        <div class="modal-header"><span>نقل إلى</span><i class="fas fa-times modal-close" onclick="closeModal('moveModal')"></i></div>
+        <div class="modal-body"><p style="margin-bottom:18px;color:var(--text-light);font-size:.95rem;font-weight:500">اختر المجلد الوجهة:</p><div class="folder-tree" id="moveFolderTree"></div></div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('moveModal')">إلغاء</button><button class="btn btn-primary" onclick="confirmMove()">نقل</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="detailsModal">
+    <div class="modal-content" style="max-width:440px">
+        <div class="modal-header"><span>تفاصيل الملف</span><i class="fas fa-times modal-close" onclick="closeModal('detailsModal')"></i></div>
+        <div class="modal-body">
+            <div style="text-align:center;margin-bottom:28px">
+                <div class="file-icon-wrapper" style="margin:0 auto;width:90px;height:90px" id="detailIcon"><i class="fas fa-file"></i></div>
+                <h3 id="detailName" style="margin-top:20px;word-break:break-all"></h3>
+            </div>
+            <div class="details-grid" id="detailRows"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="confirmTrashModal">
+    <div class="modal-content" style="max-width:440px">
+        <div class="modal-header" style="border-bottom:none"><span>نقل إلى سلة المهملات</span><i class="fas fa-times modal-close" onclick="closeModal('confirmTrashModal')"></i></div>
+        <div class="modal-body">
+            <div style="width:90px;height:90px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px"><i class="fas fa-trash-can" style="font-size:40px;color:var(--warning)"></i></div>
+            <p id="trashConfirmMessage" style="font-size:1.1rem;font-weight:700;text-align:center"></p>
+        </div>
+        <div class="modal-footer" style="justify-content:center"><button class="btn btn-secondary" onclick="closeModal('confirmTrashModal')">إلغاء</button><button class="btn btn-warning" id="confirmTrashBtn">نقل إلى السلة</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="confirmPermanentDeleteModal">
+    <div class="modal-content" style="max-width:440px">
+        <div class="modal-header" style="border-bottom:none"><span>تأكيد الحذف النهائي</span><i class="fas fa-times modal-close" onclick="closeModal('confirmPermanentDeleteModal')"></i></div>
+        <div class="modal-body">
+            <div style="width:90px;height:90px;background:linear-gradient(135deg,#fee2e2,#fecaca);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px"><i class="fas fa-trash-alt" style="font-size:40px;color:var(--danger)"></i></div>
+            <p id="permanentDeleteMessage" style="font-size:1.1rem;font-weight:700;text-align:center;margin-bottom:12px"></p>
+            <p style="font-size:.9rem;color:var(--text-light);text-align:center">لا يمكن التراجع عن هذا الإجراء!</p>
+        </div>
+        <div class="modal-footer" style="justify-content:center"><button class="btn btn-secondary" onclick="closeModal('confirmPermanentDeleteModal')">إلغاء</button><button class="btn btn-danger" id="confirmPermanentDeleteBtn">حذف نهائي</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="previewModal">
+    <div class="modal-content" style="max-width:850px">
+        <div class="modal-header"><span id="previewFileName">File</span><i class="fas fa-times modal-close" onclick="closeModal('previewModal')"></i></div>
+        <div class="modal-body" id="previewBody" style="padding:0"></div>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="script_index.js"></script>
+</body>
+</html>
