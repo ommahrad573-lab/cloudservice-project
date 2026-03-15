@@ -1,19 +1,24 @@
 // ============================================
-// index.js - السيرفر الرئيسي (مؤمن ومحسن)
+// index.js - السيرفر الرئيسي (مُصلح ومُحسّن)
 // ============================================
 
-require('dotenv').config(); // تحميل متغيرات البيئة من البداية
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const cookieParser = require('cookie-parser');
-const helmet = require('helmet'); // 1. حماية الهيدرز
-const rateLimit = require('express-rate-limit'); // 2. حماية من هجمات كثرة الطلبات
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 
 // استيراد المسارات
 const authRoutes = require('./auth');
 const uploadRoutes = require('./upload');
-const webdavRoutes = require('./webdav');
+
+// استيراد WebDAV وإدارة الأجهزة
+const { 
+    createWebDAVRouter, 
+    createDeviceAPI 
+} = require('./webdav');
 
 // استيراد Middleware المصادقة
 const { authMiddleware, optionalAuth } = require('./auth');
@@ -25,36 +30,32 @@ const app = express();
 // 1. إعدادات الأمان (Security Middleware)
 // ============================================
 
-// تفعيل Helmet لحماية الهيدرز
 app.use(helmet({
-    contentSecurityPolicy: false, // يمكن تفعيله لاحقاً إذا كان يسبب مشاكل بالـ JS
+    contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
-// تحديد معدل الطلبات (Rate Limiting) - ضد هجمات DDoS
+// Rate Limiting
 const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 دقيقة
-    max: 100, // حد أقصى 100 طلب لكل IP
+    windowMs: 15 * 60 * 1000,
+    max: 100,
     message: { success: false, message: 'طلبات كثيرة جداً، يرجى المحاولة لاحقاً.' }
 });
 
-// تطبيق الـ Rate Limit على مسارات المصادقة (مهم جداً)
 app.use('/api/auth', apiLimiter);
 
 // ============================================
 // 2. الإعدادات العامة
 // ============================================
 
-// إعدادات CORS الآمنة
 const allowedOrigins = [
     'http://localhost:3000',
     'http://127.0.0.1:3000',
-    process.env.FRONTEND_URL // رابط موقعك على Vercel عند الرفع
+    process.env.FRONTEND_URL
 ];
 
 app.use(cors({
     origin: (origin, callback) => {
-        // السماح للطلبات بدون أصل (مثل Postman أو تطبيقات الموبايل) أو الأصول المسموحة
         if (!origin || allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {
@@ -68,22 +69,48 @@ app.use(cors({
         'X-Requested-With', 
         'Depth', 
         'Destination', 
-        'Overwrite'
+        'Overwrite',
+        'Translate',
+        'If',
+        'Lock-Token'
+    ],
+    exposedHeaders: [
+        'Content-Length',
+        'Content-Range',
+        'DAV',
+        'ETag'
     ],
     credentials: true,
     maxAge: 86400
 }));
 
-// Parser للكوكيز
 app.use(cookieParser());
 
-// تحديد حجم الرفع (منع استهلاك الذاكرة بالكامل)
-// ملاحظة: رفع الملفات الكبيرة يجب أن يعالجه middleware خاص (multer) وليس express.json
+// ============================================
+// 3. WebDAV Router (يجب أن يكون قبل body parsers)
+// ============================================
+
+const webdavRouter = createWebDAVRouter();
+app.use('/webdav', webdavRouter);
+
+// ============================================
+// 4. Body Parsers
+// ============================================
+
 app.use(express.json({ limit: '10mb' })); 
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Raw body للملفات الكبيرة
+app.use(express.raw({ 
+    type: '*/*', 
+    limit: '1024mb',
+    verify: (req, res, buf, encoding) => {
+        req.rawBody = buf;
+    }
+}));
+
 // ============================================
-// 3. مسارات API
+// 5. مسارات API
 // ============================================
 
 // مسارات المصادقة
@@ -124,37 +151,30 @@ const smartAuth = (req, res, next) => {
 // مسارات التخزين
 app.use('/storage', smartAuth, uploadRoutes);
 
-// مسار WebDAV
-app.use('/webdav', webdavRoutes);
+// API إدارة الأجهزة
+const deviceRouter = createDeviceAPI();
+app.use('/api/devices', smartAuth, deviceRouter);
 
 // ============================================
-// 4. استضافة الواجهة الأمامية (Frontend)
+// 6. استضافة الواجهة الأمامية
 // ============================================
 
-// التعديل: توجيه السيرفر لمجلد 'public' الذي أنشأناه
-// الصعود خطوتين للخلف للوصول لمجلد المشروع الرئيسي ثم الدخول لمجلد public
 const publicPath = path.join(__dirname, '../../public');
 
-// ملفات ثابتة مع caching
 app.use(express.static(publicPath, {
     index: false,
-    maxAge: '1d', // زيادة مدة التخزين المؤقت للأداء
+    maxAge: '1d',
     etag: true
 }));
 
-// الصفحة الرئيسية
 app.get('/', (req, res) => {
     res.sendFile(path.join(publicPath, 'index.html'), (err) => {
         if (err) res.status(500).send('خطأ في تحميل الصفحة');
     });
 });
 
-// ============================================
-// 5. معالجة المسارات الأخرى (SPA)
-// ============================================
-
+// SPA fallback
 app.get(/.*/, (req, res) => {
-    // تجاهل مسارات API
     if (req.path.startsWith('/api/') || 
         req.path.startsWith('/storage/') || 
         req.path.startsWith('/webdav')) {
@@ -168,7 +188,7 @@ app.get(/.*/, (req, res) => {
 });
 
 // ============================================
-// 6. معالجة الأخطاء
+// 7. معالجة الأخطاء
 // ============================================
 
 app.use((req, res) => {
@@ -181,7 +201,6 @@ app.use((err, req, res, next) => {
     let statusCode = 500;
     let message = 'خطأ داخلي في الخادم';
     
-    // معالجة أنواع الأخطاء
     if (err.code === 'LIMIT_FILE_SIZE') {
         statusCode = 413;
         message = 'حجم الملف كبير جداً';
@@ -199,7 +218,6 @@ app.use((err, req, res, next) => {
         message = err.message;
     }
 
-    // إخفاء تفاصيل الخطأ في بيئة الإنتاج
     res.status(statusCode).json({ 
         success: false, 
         message: message,
@@ -208,42 +226,48 @@ app.use((err, req, res, next) => {
 });
 
 // ============================================
-// 7. تشغيل السيرفر
+// 8. تشغيل السيرفر
 // ============================================
 
 const PORT = process.env.PORT || 3000;
-// تعديل: استخدام 0.0.0.0 ليعمل على Vercel/Docker وlocalhost
 const HOST = process.env.HOST || '0.0.0.0';
 
 const server = app.listen(PORT, HOST, () => {
     console.log('');
-    console.log('╔════════════════════════════════════════════╗');
-    console.log('║                                            ║');
-    console.log('║     ☁️  Cloud G - سحابتي الخاصة  ☁️        ║');
-    console.log('║                                            ║');
-    console.log('╠════════════════════════════════════════════╣');
-    console.log('║  🚀 السيرفر يعمل بأمان على:                ║');
-    console.log(`║     http://localhost:${PORT}               ║`);
-    console.log('║                                            ║');
-    console.log('║  📁 API Routes:                            ║');
-    console.log('║     /api/auth/register  - تسجيل حساب       ║');
-    console.log('║     /api/auth/login     - تسجيل دخول       ║');
-    console.log('║     /storage/*          - التخزين (محمي)    ║');
-    console.log('║     /webdav             - WebDAV (محمي)     ║');
-    console.log('║                                            ║');
-    console.log('╚════════════════════════════════════════════╝');
+    console.log('╔══════════════════════════════════════════════════════╗');
+    console.log('║                                                      ║');
+    console.log('║       ☁️  Cloud G - سحابتي الخاصة  ☁️               ║');
+    console.log('║                                                      ║');
+    console.log('╠══════════════════════════════════════════════════════╣');
+    console.log('║  🚀 السيرفر يعمل على:                               ║');
+    console.log(`║     http://localhost:${PORT}                          ║`);
+    console.log('║                                                      ║');
+    console.log('║  📁 API Routes:                                     ║');
+    console.log('║     /api/auth/register  - تسجيل حساب                ║');
+    console.log('║     /api/auth/login     - تسجيل دخول                ║');
+    console.log('║     /storage/*          - التخزين (محمي)            ║');
+    console.log('║                                                      ║');
+    console.log('║  🔌 WebDAV (Network Drive):                         ║');
+    console.log(`║     http://localhost:${PORT}/webdav                   ║`);
+    console.log('║     /api/devices/*      - إدارة الأجهزة             ║');
+    console.log('║                                                      ║');
+    console.log('║  💡 نصائح الاتصال:                                   ║');
+    console.log('║     Windows: Map Network Drive                      ║');
+    console.log('║     Linux: davfs2 mount                             ║');
+    console.log('║     Android: Solid Explorer, Mixplorer              ║');
+    console.log('║                                                      ║');
+    console.log('╚══════════════════════════════════════════════════════╝');
     console.log('');
 });
 
-// إعدادات إضافية للسيرفر
 server.setTimeout(30 * 60 * 1000);
 
-// معالجة إغلاق السيرفر
+// Graceful Shutdown
 process.on('SIGTERM', gracefulShutdown);
 process.on('SIGINT', gracefulShutdown);
 
 function gracefulShutdown() {
-    console.log('🛑 تم استلام إشارة الإغلاق، جاري إغلاق السيرفر...');
+    console.log('🛑 جاري إغلاق السيرفر...');
     server.close(() => {
         console.log('✅ تم إغلاق السيرفر بأمان');
         process.exit(0);

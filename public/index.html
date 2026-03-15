@@ -151,11 +151,6 @@
         <div class="storage-bar"><div class="storage-fill" id="storageFill" style="width:0%"></div></div>
     </div>
     <div class="nav-item" onclick="openSettings()" style="margin-top:auto;border-top:1px solid var(--border-color);padding-top:20px"><i class="fas fa-gear"></i><span id="settings-text">الإعدادات</span></div>
-<!-- أضف هذا بعد زر الإعدادات في Sidebar -->
-<div class="nav-item" onclick="openWebdavModal()" style="margin-top:8px">
-    <i class="fas fa-plug"></i>
-    <span>ربط الأجهزة</span>
-</div>
 </aside>
 
 <!-- Main Area -->
@@ -180,46 +175,10 @@
                 <button class="action-btn danger" onclick="deleteSelected()" title="حذف المحدد" id="deleteSelectedBtn"><i class="fas fa-trash"></i></button>
                 <button class="action-btn" onclick="clearSelection()" title="إلغاء التحديد"><i class="fas fa-times"></i></button>
             </div>
-          <div class="user-profile" onclick="openUserMenu(event)">
-    <div class="user-info-compact">
-        <span class="user-greeting" id="welcome-text">مرحباً، مستخدم</span>
-    </div>
-    <div class="user-avatar" id="userAvatar">
-        <i class="fas fa-user"></i>
-    </div>
-    <i class="fas fa-chevron-down user-dropdown-icon"></i>
-</div>
-
-<!-- User Dropdown Menu -->
-<div class="user-dropdown-menu" id="userDropdownMenu">
-    <div class="user-dropdown-header">
-        <div class="user-dropdown-avatar" id="dropdownAvatar">
-            <i class="fas fa-user"></i>
-        </div>
-        <div class="user-dropdown-info">
-            <div class="user-dropdown-name" id="dropdownUserName">مستخدم</div>
-            <div class="user-dropdown-email" id="dropdownUserEmail">user@example.com</div>
-        </div>
-    </div>
-    <div class="user-dropdown-divider"></div>
-    <div class="user-dropdown-item" onclick="openEditProfileModal()">
-        <i class="fas fa-user-pen"></i>
-        <span>الملف الشخصي</span>
-    </div>
-    <div class="user-dropdown-item" onclick="openSettings()">
-        <i class="fas fa-gear"></i>
-        <span>الإعدادات</span>
-    </div>
-    <div class="user-dropdown-item" onclick="openWebdavModal()">
-        <i class="fas fa-plug"></i>
-        <span>ربط الأجهزة</span>
-    </div>
-    <div class="user-dropdown-divider"></div>
-    <div class="user-dropdown-item danger" onclick="logout()">
-        <i class="fas fa-right-from-bracket"></i>
-        <span>تسجيل الخروج</span>
-    </div>
-</div>
+            <div class="user-profile" onclick="openSettings()">
+                <span id="welcome-text">مرحباً، مستخدم</span>
+                <div class="user-avatar" id="userAvatar">G</div>
+            </div>
         </div>
     </header>
 
@@ -317,430 +276,56 @@
 
 <!-- Settings Modal -->
 <div class="modal-overlay" id="settingsModal">
-    <div class="modal-content settings-modal-content">
-        <div class="modal-header">
-            <span id="modal-settings-title">الإعدادات</span>
-            <i class="fas fa-times modal-close" onclick="closeModal('settingsModal')"></i>
-        </div>
+    <div class="modal-content" style="max-width:520px">
+        <div class="modal-header"><span id="modal-settings-title">الإعدادات</span><i class="fas fa-times modal-close" onclick="closeModal('settingsModal')"></i></div>
         <div class="modal-body">
-            
-            <!-- Profile Section -->
-            <div class="settings-section profile-section">
-                <div class="settings-section-title">
-                    <i class="fas fa-user-circle"></i>
-                    الملف الشخصي
-                </div>
-                
-                <div class="profile-card">
-                    <div class="profile-avatar-section">
-                        <div class="profile-avatar" id="settingsUserAvatar">
-                            <i class="fas fa-user"></i>
-                        </div>
-                        <div class="profile-info">
-                            <div class="profile-name" id="settingsUserName">مستخدم</div>
-                            <div class="profile-email" id="settingsUserEmail">user@example.com</div>
-                        </div>
-                        <button class="btn btn-secondary btn-sm" onclick="openEditProfileModal()">
-                            <i class="fas fa-pen"></i>
-                            تعديل
-                        </button>
-                    </div>
-                    
-                    <div class="profile-stats">
-                        <div class="profile-stat">
-                            <div class="profile-stat-value" id="profileFilesCount">0</div>
-                            <div class="profile-stat-label">ملفات</div>
-                        </div>
-                        <div class="profile-stat">
-                            <div class="profile-stat-value" id="profileFoldersCount">0</div>
-                            <div class="profile-stat-label">مجلدات</div>
-                        </div>
-                        <div class="profile-stat">
-                            <div class="profile-stat-value" id="profileUsedSpace">0 MB</div>
-                            <div class="profile-stat-label">مستخدم</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Security Section -->
             <div class="settings-section">
-                <div class="settings-section-title">
-                    <i class="fas fa-shield-halved"></i>
-                    الأمان والخصوصية
-                </div>
-                
+                <div class="settings-section-title"><i class="fas fa-shield-halved"></i>الأمان والخصوصية</div>
                 <div class="settings-row">
-                    <div>
-                        <div class="settings-row-label">قفل التطبيق</div>
-                        <div class="settings-row-hint" id="lockStatusHint">الحماية غير مفعلة</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="enableLockToggle" onchange="handleLockToggle()">
-                        <span class="slider"></span>
-                    </label>
+                    <div><div class="settings-row-label">قفل التطبيق</div><div class="settings-row-hint" id="lockStatusHint">الحماية غير مفعلة</div></div>
+                    <label class="switch"><input type="checkbox" id="enableLockToggle" onchange="handleLockToggle()"><span class="slider"></span></label>
                 </div>
-                
-                <div id="lockSettingsContainer" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border-color)">
-                    <div class="form-group" style="margin-bottom:16px">
-                        <label class="form-label">كلمة المرور الجديدة</label>
-                        <input type="password" class="form-input" id="newPasswordInput" placeholder="أدخل كلمة مرور جديدة">
-                        <div class="form-hint">يجب أن تكون 4 أحرف على الأقل</div>
-                    </div>
-                    <div class="form-group" style="margin-bottom:16px">
-                        <label class="form-label">تأكيد كلمة المرور</label>
-                        <input type="password" class="form-input" id="confirmPasswordInput" placeholder="أعد إدخال كلمة المرور">
-                    </div>
-                    <button class="btn btn-primary" onclick="setNewPassword()" style="width:100%">
-                        <i class="fas fa-save" style="margin-left:8px"></i>
-                        حفظ وتفعيل الحماية
-                    </button>
+                <div id="lockSettingsContainer" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-color)">
+                    <div class="form-group" style="margin-bottom:16px"><label class="form-label">كلمة المرور الجديدة</label><input type="password" class="form-input" id="newPasswordInput" placeholder="أدخل كلمة مرور جديدة"><div class="form-hint">يجب أن تكون 4 أحرف على الأقل</div></div>
+                    <div class="form-group" style="margin-bottom:16px"><label class="form-label">تأكيد كلمة المرور</label><input type="password" class="form-input" id="confirmPasswordInput" placeholder="أعد إدخال كلمة المرور"></div>
+                    <button class="btn btn-primary" onclick="setNewPassword()" style="width:100%"><i class="fas fa-save" style="margin-left:8px"></i>حفظ وتفعيل الحماية</button>
                 </div>
-                
-                <div id="lockEnabledContainer" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border-color)">
-                    <p style="color:var(--success); font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:8px">
-                        <i class="fas fa-check-circle"></i>
-                        الحماية مفعلة
-                    </p>
+                <div id="lockEnabledContainer" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-color)">
+                    <p style="color:var(--success);font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><i class="fas fa-check-circle"></i>الحماية مفعلة</p>
                     <div class="settings-row-actions">
-                        <button class="settings-btn" onclick="openChangePasswordModal()">
-                            <i class="fas fa-key"></i>
-                            تغيير كلمة المرور
-                        </button>
-                        <button class="settings-btn danger" onclick="openDisableProtectionModal()">
-                            <i class="fas fa-unlock"></i>
-                            إيقاف الحماية
-                        </button>
+                        <button class="settings-btn" onclick="openChangePasswordModal()"><i class="fas fa-key"></i>تغيير كلمة المرور</button>
+                        <button class="settings-btn danger" onclick="openDisableProtectionModal()"><i class="fas fa-unlock"></i>إيقاف الحماية</button>
                     </div>
                 </div>
             </div>
-
-            <!-- Appearance Section -->
             <div class="settings-section">
-                <div class="settings-section-title">
-                    <i class="fas fa-palette"></i>
-                    المظهر
-                </div>
+                <div class="settings-section-title"><i class="fas fa-user"></i>الملف الشخصي</div>
                 <div class="settings-row">
-                    <div>
-                        <div class="settings-row-label">الوضع الداكن</div>
-                        <div class="settings-row-hint">تغيير مظهر التطبيق</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                <div class="settings-row">
-                    <div>
-                        <div class="settings-row-label">اللغة</div>
-                        <div class="settings-row-hint">اختر لغة الواجهة</div>
-                    </div>
-                    <select id="langSelect" onchange="changeLanguage(this.value)" style="padding:12px 18px; border-radius:12px; border:1px solid var(--border-color); background:var(--surface); color:var(--text-main); font-weight:700; cursor:pointer">
-                        <option value="ar">العربية</option>
-                        <option value="en">English</option>
-                    </select>
+                    <div><div class="settings-row-label">اسم المستخدم</div><div class="settings-row-hint" id="userNameHint">اضغط للتغيير</div></div>
+                    <button class="btn btn-secondary" onclick="openChangeNameModal()" style="padding:10px 20px;font-size:.9rem">تغيير</button>
                 </div>
             </div>
-
-            <!-- Danger Zone -->
-            <div class="danger-zone">
-                <div class="settings-section-title">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    منطقة الخطر
+            <div class="settings-section">
+                <div class="settings-section-title"><i class="fas fa-palette"></i>المظهر</div>
+                <div class="settings-row">
+                    <div><div class="settings-row-label">الوضع الداكن</div><div class="settings-row-hint">تغيير مظهر التطبيق</div></div>
+                    <label class="switch"><input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()"><span class="slider"></span></label>
                 </div>
+                <div class="settings-row">
+                    <div><div class="settings-row-label">اللغة</div><div class="settings-row-hint">اختر لغة الواجهة</div></div>
+                    <select id="langSelect" onchange="changeLanguage(this.value)" style="padding:12px 18px;border-radius:12px;border:1px solid var(--border-color);background:var(--surface);color:var(--text-main);font-weight:700;cursor:pointer"><option value="ar">العربية</option><option value="en">English</option></select>
+                </div>
+            </div>
+            <div class="danger-zone">
+                <div class="settings-section-title"><i class="fas fa-exclamation-triangle"></i>منطقة الخطر</div>
                 <div class="settings-row">
                     <div>
                         <div class="settings-row-label">إعادة تعيين النظام</div>
                         <div class="settings-row-hint">حذف جميع الملفات والإعدادات نهائياً</div>
                     </div>
-                    <button class="settings-btn danger" onclick="openResetConfirmModal()">
-                        <i class="fas fa-bomb"></i>
-                        إعادة تعيين
-                    </button>
+                    <button class="settings-btn danger" onclick="openResetConfirmModal()"><i class="fas fa-bomb"></i>إعادة تعيين</button>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
-
-<!-- Edit Profile Modal -->
-<div class="modal-overlay" id="editProfileModal">
-    <div class="modal-content" style="max-width:480px">
-        <div class="modal-header">
-            <span>تعديل الملف الشخصي</span>
-            <i class="fas fa-times modal-close" onclick="closeModal('editProfileModal')"></i>
-        </div>
-        <div class="modal-body">
-            <div class="profile-avatar-editor">
-                <div class="avatar-preview" id="avatarPreview">
-                    <i class="fas fa-user"></i>
-                </div>
-                <div class="avatar-actions">
-                    <button class="btn btn-secondary btn-sm" onclick="changeAvatar()">
-                        <i class="fas fa-camera"></i>
-                        تغيير الصورة
-                    </button>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">الاسم الكامل</label>
-                <input type="text" class="form-input" id="editProfileName" placeholder="أدخل اسمك">
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">البريد الإلكتروني</label>
-                <input type="email" class="form-input" id="editProfileEmail" placeholder="example@email.com" disabled>
-                <div class="form-hint">لا يمكن تغيير البريد الإلكتروني</div>
-            </div>
-            
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">الجنس</label>
-                    <select class="form-input" id="editProfileGender">
-                        <option value="">اختر</option>
-                        <option value="male">ذكر</option>
-                        <option value="female">أنثى</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">تاريخ الميلاد</label>
-                    <input type="date" class="form-input" id="editProfileBirthdate">
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label">الدولة</label>
-                <select class="form-input" id="editProfileCountry">
-                    <option value="">اختر دولتك</option>
-                    <option value="SA">🇸🇦 المملكة العربية السعودية</option>
-                    <option value="AE">🇦🇪 الإمارات العربية المتحدة</option>
-                    <option value="EG">🇪🇬 مصر</option>
-                    <option value="JO">🇯🇴 الأردن</option>
-                    <option value="KW">🇰🇼 الكويت</option>
-                    <option value="QA">🇶🇦 قطر</option>
-                    <option value="BH">🇧🇭 البحرين</option>
-                    <option value="OM">🇴🇲 عُمان</option>
-                    <option value="IQ">🇮🇶 العراق</option>
-                    <option value="SY">🇸🇾 سوريا</option>
-                    <option value="LB">🇱🇧 لبنان</option>
-                    <option value="PS">🇵🇸 فلسطين</option>
-                    <option value="MA">🇲🇦 المغرب</option>
-                    <option value="DZ">🇩🇿 الجزائر</option>
-                    <option value="TN">🇹🇳 تونس</option>
-                    <option value="LY">🇱🇾 ليبيا</option>
-                    <option value="SD">🇸🇩 السودان</option>
-                    <option value="YE">🇾🇪 اليمن</option>
-                    <option value="OTHER">🌍 دولة أخرى</option>
-                </select>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('editProfileModal')">إلغاء</button>
-            <button class="btn btn-primary" onclick="saveProfile()">
-                <i class="fas fa-save"></i>
-                حفظ التغييرات
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- WebDAV Connection Modal -->
-<div class="modal-overlay" id="webdavModal">
-    <div class="modal-content webdav-modal-content">
-        <div class="modal-header">
-            <span>🔌 ربط الأجهزة - WebDAV</span>
-            <i class="fas fa-times modal-close" onclick="closeModal('webdavModal')"></i>
-        </div>
-        <div class="modal-body">
-            <p style="text-align:center;color:var(--text-light);margin-bottom:24px">
-                قم بربط حسابك مع جهازك كقرص شبكي للوصول السريع والسهل
-            </p>
-            
-            <div class="webdav-tabs">
-                <button class="webdav-tab active" onclick="switchWebdavTab('windows')">
-                    <i class="fab fa-windows"></i>
-                    <span>ويندوز</span>
-                </button>
-                <button class="webdav-tab" onclick="switchWebdavTab('linux')">
-                    <i class="fab fa-linux"></i>
-                    <span>لينكس</span>
-                </button>
-                <button class="webdav-tab" onclick="switchWebdavTab('android')">
-                    <i class="fab fa-android"></i>
-                    <span>أندرويد</span>
-                </button>
-            </div>
-            
-            <!-- Windows Tab -->
-            <div class="webdav-content active" id="webdavWindows">
-                <div class="webdav-info-box">
-                    <h4><i class="fas fa-info-circle"></i> ما هو WebDAV؟</h4>
-                    <p>يسمح لك بالوصول لملفاتك من مستكشف الملفات في ويندوز كأنها محرك أقراص محلي.</p>
-                </div>
-                
-                <div class="webdav-steps">
-                    <div class="webdav-step">
-                        <div class="webdav-step-number">1</div>
-                        <div class="webdav-step-content">
-                            <h5>افتح "هذا الكمبيوتر"</h5>
-                            <p>اضغط على This PC في مستكشف الملفات</p>
-                        </div>
-                    </div>
-                    
-                    <div class="webdav-step">
-                        <div class="webdav-step-number">2</div>
-                        <div class="webdav-step-content">
-                            <h5>اختر "Map network drive"</h5>
-                            <p>من علامة التبويب Computer، اضغط على "Map network drive"</p>
-                        </div>
-                    </div>
-                    
-                    <div class="webdav-step">
-                        <div class="webdav-step-number">3</div>
-                        <div class="webdav-step-content">
-                            <h5>أدخل الرابط التالي</h5>
-                            <div class="webdav-url-box">
-                                <input type="text" class="webdav-url-input" id="webdavUrlWindows" readonly>
-                                <button class="webdav-copy-btn" onclick="copyWebdavUrl()">
-                                    <i class="fas fa-copy"></i>
-                                    <span>نسخ</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Linux Tab -->
-            <div class="webdav-content" id="webdavLinux">
-                <div class="webdav-info-box">
-                    <h4><i class="fas fa-terminal"></i> الاتصال من لينكس</h4>
-                    <p>يمكنك استخدام davfs2 أو مدير الملفات المدمج (Nautilus, Dolphin, Thunar)</p>
-                </div>
-                
-                <div class="webdav-steps">
-                    <div class="webdav-step">
-                        <div class="webdav-step-number">1</div>
-                        <div class="webdav-step-content">
-                            <h5>تثبيت davfs2</h5>
-                            <p style="font-family:monospace;background:var(--surface);padding:10px;border-radius:6px;display:block;margin-top:8px">
-                                sudo apt install davfs2
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <div class="webdav-step">
-                        <div class="webdav-step-number">2</div>
-                        <div class="webdav-step-content">
-                            <h5>إنشاء نقطة الربط</h5>
-                            <p style="font-family:monospace;background:var(--surface);padding:10px;border-radius:6px;display:block;margin-top:8px">
-                                mkdir -p ~/CloudG
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <div class="webdav-step">
-                        <div class="webdav-step-number">3</div>
-                        <div class="webdav-step-content">
-                            <h5>تثبيت القرص</h5>
-                            <p style="font-family:monospace;background:var(--surface);padding:10px;border-radius:6px;display:block;margin-top:8px">
-                                sudo mount -t davfs <span id="webdavUrlLinuxInline"></span> ~/CloudG
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Android Tab -->
-            <div class="webdav-content" id="webdavAndroid">
-                <div class="webdav-info-box">
-                    <h4><i class="fas fa-mobile-alt"></i> تطبيقات موصى بها</h4>
-                    <p>أندرويد لا يدعم WebDAV بشكل أصلي، لكن هذه التطبيقات ممتازة:</p>
-                </div>
-                
-                <div class="webdav-apps-grid">
-                    <div class="webdav-app-card" onclick="openPlayStore('mixplorer')">
-                        <i class="fas fa-folder-open"></i>
-                        <span>MiXplorer</span>
-                        <small>مدير ملفات متقدم</small>
-                    </div>
-                    
-                    <div class="webdav-app-card" onclick="openPlayStore('solidexplorer')">
-                        <i class="fas fa-hdd"></i>
-                        <span>Solid Explorer</span>
-                        <small>تصميم عصري</small>
-                    </div>
-                    
-                    <div class="webdav-app-card" onclick="openPlayStore('rcx')">
-                        <i class="fas fa-sync"></i>
-                        <span>RCX</span>
-                        <small>مجاني ومفتوح المصدر</small>
-                    </div>
-                    
-                    <div class="webdav-app-card" onclick="openPlayStore('cxfileexplorer')">
-                        <i class="fas fa-folder"></i>
-                        <span>Cx File Explorer</span>
-                        <small>سهل الاستخدام</small>
-                    </div>
-                </div>
-                
-                <div class="webdav-steps" style="margin-top:20px">
-                    <div class="webdav-step">
-                        <div class="webdav-step-number">1</div>
-                        <div class="webdav-step-content">
-                            <h5>أضف موقع جديد</h5>
-                            <p>اختر "New Location" أو "Add Storage" ثم "WebDAV"</p>
-                        </div>
-                    </div>
-                    
-                    <div class="webdav-step">
-                        <div class="webdav-step-number">2</div>
-                        <div class="webdav-step-content">
-                            <h5>أدخل البيانات</h5>
-                            <div class="webdav-url-box">
-                                <input type="text" class="webdav-url-input" id="webdavUrlAndroid" readonly placeholder="الرابط">
-                                <button class="webdav-copy-btn" onclick="copyWebdavUrl()">
-                                    <i class="fas fa-copy"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Credentials Section -->
-            <div class="webdav-credentials">
-                <h4><i class="fas fa-key"></i> بيانات الدخول</h4>
-                <div class="webdav-credential-row">
-                    <div class="webdav-credential-label">الرابط</div>
-                    <input type="text" class="webdav-credential-input" id="webdavFullUrl" readonly>
-                </div>
-                <div class="webdav-credential-row">
-                    <div class="webdav-credential-label">البريد</div>
-                    <input type="text" class="webdav-credential-input" id="webdavUserEmail" readonly placeholder="بريدك الإلكتروني">
-                </div>
-                <div class="webdav-credential-row">
-                    <div class="webdav-credential-label">كلمة المرور</div>
-                    <input type="password" class="webdav-credential-input" id="webdavUserPassword" placeholder="كلمة مرور حسابك">
-                </div>
-            </div>
-            
-            <div class="webdav-warning">
-                <i class="fas fa-exclamation-triangle"></i>
-                <p>
-                    <strong>تنبيه أمني:</strong> تأكد من استخدام HTTPS في الإنتاج. 
-                    كلمة المرور التي تدخلها هي نفسها كلمة مرور حسابك في النظام.
-                </p>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeModal('webdavModal')">إغلاق</button>
-            <button class="btn btn-primary" onclick="testWebdavConnection()">
-                <i class="fas fa-plug"></i> اختبار الاتصال
-            </button>
         </div>
     </div>
 </div>
